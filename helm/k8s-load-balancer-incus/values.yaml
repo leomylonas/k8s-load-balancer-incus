@@ -1,0 +1,47 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/example/k8s-load-balancer-incus-controller
+  tag: latest
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: ""
+
+controller:
+  serviceClaimMode: ClassOnly
+  loadBalancerClass: incus.ovn/load-balancer
+  finalizer: incus.ovn/load-balancer-finalizer
+  defaultsConfigMapNamespace: kube-system
+  defaultsConfigMapName: incus-lb-controller-defaults
+  reconcileIntervalSeconds: 60
+  watchedNamespaces: []
+
+serilog:
+  minimumLevel:
+    default: Information
+
+incus:
+  apiEndpoint: https://incus.example:8443
+  defaultProject: default
+  defaultNetwork: ovn
+  serverCertificatePath: /var/run/secrets/incus/server.crt
+  ignoreServerCertificateErrors: false
+  tlsSecret:
+    create: false
+    name: incus-lb-controller-tls
+    data:
+      caCrt: ""
+      tlsCrt: ""
+      tlsKey: ""
+      serverCrt: ""
+
+defaultsConfigMap:
+  create: true
+  name: incus-lb-controller-defaults
+  namespace: kube-system
+  data:
+    project: default
+    network: ovn
+    deletePolicy: delete

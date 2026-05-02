@@ -1,0 +1,11 @@
+{{- if .Values.defaultsConfigMap.create }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.defaultsConfigMap.name }}
+  namespace: {{ .Values.defaultsConfigMap.namespace }}
+data:
+{{- range $k, $v := .Values.defaultsConfigMap.data }}
+  {{ $k }}: {{ $v | quote }}
+{{- end }}
+{{- end }}

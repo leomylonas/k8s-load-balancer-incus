@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "k8s-load-balancer-incus.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "k8s-load-balancer-incus.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "k8s-load-balancer-incus.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "k8s-load-balancer-incus.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ include "k8s-load-balancer-incus.serviceAccountName" . }}
+      containers:
+        - name: controller
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: Controller__ServiceClaimMode
+              value: {{ .Values.controller.serviceClaimMode | quote }}
+            - name: Controller__LoadBalancerClass
+              value: {{ .Values.controller.loadBalancerClass | quote }}
+            - name: Controller__Finalizer
+              value: {{ .Values.controller.finalizer | quote }}
+            - name: Controller__DefaultsConfigMapNamespace
+              value: {{ .Values.controller.defaultsConfigMapNamespace | quote }}
+            - name: Controller__DefaultsConfigMapName
+              value: {{ .Values.controller.defaultsConfigMapName | quote }}
+            - name: Controller__ReconcileIntervalSeconds
+              value: {{ .Values.controller.reconcileIntervalSeconds | quote }}
+{{- range $index, $namespace := .Values.controller.watchedNamespaces }}
+            - name: Controller__WatchedNamespaces__{{ $index }}
+              value: {{ $namespace | quote }}
+{{- end }}
+            - name: Serilog__MinimumLevel__Default
+              value: {{ .Values.serilog.minimumLevel.default | quote }}
+            - name: Controller__Incus__ApiEndpoint
+              value: {{ .Values.incus.apiEndpoint | quote }}
+            - name: Controller__Incus__DefaultProject
+              value: {{ .Values.incus.defaultProject | quote }}
+            - name: Controller__Incus__DefaultNetwork
+              value: {{ .Values.incus.defaultNetwork | quote }}
+            - name: Controller__Incus__ServerCertificatePath
+              value: {{ .Values.incus.serverCertificatePath | quote }}
+            - name: Controller__Incus__IgnoreServerCertificateErrors
+              value: {{ .Values.incus.ignoreServerCertificateErrors | quote }}
+            - name: Controller__Incus__CaCertificatePath
+              value: "/var/run/secrets/incus/ca.crt"
+            - name: Controller__Incus__ClientCertificatePath
+              value: "/var/run/secrets/incus/tls.crt"
+            - name: Controller__Incus__ClientKeyPath
+              value: "/var/run/secrets/incus/tls.key"
+          volumeMounts:
+            - name: incus-tls
+              mountPath: /var/run/secrets/incus
+              readOnly: true
+      volumes:
+        - name: incus-tls
+          secret:
+            secretName: {{ .Values.incus.tlsSecret.name }}

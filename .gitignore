@@ -1,0 +1,57 @@
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# JetBrains Rider
+*.sln.iml
+
+# Visual Studio
+.vs/
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+# .NET build outputs
+[Bb]in/
+[Oo]bj/
+out/
+artifacts/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# Test outputs and coverage
+TestResults/
+*.trx
+coverage/
+coverage-*
+*.coverage
+*.coveragexml
+
+# Logs
+*.log
+
+# Environment/secrets
+.env
+.env.*
+!.env.example
+secrets/
+
+# Kubernetes/Helm local overrides
+*.generated.yaml
+*.generated.yml
+
+# Tooling caches
+.cache/
+.tmp/

@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+
+**/bin
+**/obj
+**/TestResults
+
+README.md
+AGENTS.md
+helm
